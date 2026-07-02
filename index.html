@@ -216,6 +216,28 @@
       .notebook{padding:24px 16px 24px 62px}
       .big-input{font-size:26px}
     }
+
+    #printArea{display:none}
+    @media print{
+      @page{size:A4;margin:12mm}
+      body{background:#fff!important;padding:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .app{display:none!important}
+      #printArea{display:block!important;color:#1f2937;font-family:"Comic Sans MS","Segoe Print","Trebuchet MS",system-ui,sans-serif}
+      .pdf-page{page-break-after:always;position:relative;padding:22px 24px 24px 76px;min-height:260mm;border:5px solid #fcd34d;border-radius:18px;background:linear-gradient(90deg,transparent 0 58px,#ef444455 59px,transparent 61px),repeating-linear-gradient(to bottom,#fff8dc 0 27px,#7dd3fc55 28px),#fff8dc;overflow:hidden}
+      .pdf-page:last-child{page-break-after:auto}
+      .pdf-title{font-size:28px;margin:0 0 6px;color:#172554;border-bottom:4px solid #fb923c;display:inline-block}
+      .pdf-meta{font-size:12px;font-weight:800;margin:0 0 14px;color:#475569}
+      .pdf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+      .pdf-note{padding:12px;border-radius:14px;border:2px solid rgba(15,23,42,.12);box-shadow:4px 5px 0 rgba(15,23,42,.12);break-inside:avoid;white-space:pre-wrap;font-size:12.5px;line-height:1.45}
+      .pdf-note h3{margin:0 0 6px;font-size:15px}
+      .pdf-full{grid-column:1/-1}
+      .pdf-yellow{background:#fef08a}.pdf-pink{background:#fbcfe8}.pdf-blue{background:#bfdbfe}.pdf-green{background:#bbf7d0}.pdf-orange{background:#fed7aa}.pdf-purple{background:#ddd6fe}
+      .pdf-list{margin:0;padding-left:18px}.pdf-list li{margin:3px 0}
+      .pdf-cover{display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(135deg,#60a5fa,#a78bfa 50%,#f472b6)!important;color:white;border:0;border-radius:22px;padding:36px;min-height:260mm}
+      .pdf-cover h1{font-size:54px;margin:0;text-shadow:3px 3px 0 rgba(0,0,0,.18)}
+      .pdf-cover p{font-size:18px;max-width:620px;margin:16px auto 0}
+    }
+
   </style>
 </head>
 <body>
@@ -240,9 +262,8 @@
 
     <div class="toolbar">
       <input id="search" class="search" placeholder="Buscar por título, tag, erro, comando..." oninput="renderTabs()" />
-      <button class="blue" onclick="exportData()">Exportar JSON</button>
-      <label class="file-label yellow" for="importFile">Importar JSON</label>
-      <input id="importFile" type="file" accept="application/json" onchange="importData(event)">
+      <button class="blue" onclick="savePdf('all')">Salvar PDF colorido</button>
+      <button class="yellow" onclick="savePdf('current')">PDF do registro atual</button>
       <button class="pink" onclick="resetExamples()">Recarregar exemplos</button>
     </div>
 
@@ -254,6 +275,7 @@
       <section id="editor"></section>
     </main>
   </div>
+  <div id="printArea"></div>
 
 <script>
 const KEY = 'diario_falhas_caderno_v2';
@@ -402,24 +424,45 @@ function duplicateEntry(id){
 }
 
 function options(arr, selected){ return arr.map(x=>`<option ${x===selected?'selected':''}>${x}</option>`).join(''); }
-function exportData(){
-  const blob = new Blob([JSON.stringify(entries,null,2)],{type:'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'diario-de-falhas-cybersecurity.json';
-  a.click(); URL.revokeObjectURL(a.href);
+function pdfText(value=''){
+  return escapeHtml(String(value || '').trim() || '—');
 }
-function importData(ev){
-  const file = ev.target.files[0]; if(!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try{ entries = JSON.parse(reader.result); selectedId = entries[0]?.id || null; save(); render(); }
-    catch{ alert('Arquivo inválido.'); }
-  };
-  reader.readAsText(file);
+function pdfList(items=[]){
+  const clean = (items || []).map(x => String(x || '').trim()).filter(Boolean);
+  if(!clean.length) return '<p>—</p>';
+  return '<ul class="pdf-list">' + clean.map(x => `<li>${pdfText(x)}</li>`).join('') + '</ul>';
+}
+function pdfNote(title, content, color='pdf-yellow', full=false){
+  return `<div class="pdf-note ${color} ${full?'pdf-full':''}"><h3>${title}</h3>${content}</div>`;
+}
+function buildPdfEntry(e){
+  return `<section class="pdf-page">
+    <h2 class="pdf-title">${pdfText(e.title)}</h2>
+    <p class="pdf-meta">${pdfText(e.date)} • ${pdfText(e.status)} • ${pdfText(e.difficulty)} • ${pdfText(e.category)}</p>
+    <div class="pdf-grid">
+      ${pdfNote('🎯 Objetivo', `<p>${pdfText(e.objective)}</p>`, 'pdf-yellow')}
+      ${pdfNote('❌ Erro encontrado', `<p>${pdfText(e.error)}</p>`, 'pdf-pink')}
+      ${pdfNote('🧠 Hipótese inicial', `<p>${pdfText(e.hypothesis)}</p>`, 'pdf-blue')}
+      ${pdfNote('🛠️ Como resolvi', `<p>${pdfText(e.solution)}</p>`, 'pdf-green')}
+      ${pdfNote('🧪 O que testei', pdfList(e.tested), 'pdf-orange')}
+      ${pdfNote('📚 O que aprendi', pdfList(e.learned), 'pdf-purple')}
+      ${pdfNote('🚩 Como evitar de novo', pdfList(e.avoid), 'pdf-green')}
+      ${pdfNote('💻 Comandos úteis', pdfList(e.commands), 'pdf-blue', true)}
+      ${pdfNote('🔗 Links úteis', pdfList(e.links), 'pdf-yellow')}
+      ${pdfNote('🏷️ Tags', pdfList(e.tags), 'pdf-pink')}
+    </div>
+  </section>`;
+}
+function savePdf(mode='all'){
+  const selected = mode === 'current' ? entries.filter(e => e.id === selectedId) : entries;
+  if(!selected.length){ alert('Não há registros para salvar em PDF.'); return; }
+  const cover = mode === 'all' ? `<section class="pdf-page pdf-cover"><div><h1>Diário de Falhas</h1><p>Um caderno para registrar erros, labs, comandos esquecidos, hipóteses erradas e lições aprendidas em cibersegurança.</p><p>${selected.length} registro(s)</p></div></section>` : '';
+  document.getElementById('printArea').innerHTML = cover + selected.map(buildPdfEntry).join('');
+  document.title = mode === 'current' ? `Diário de Falhas - ${selected[0].title}` : 'Diário de Falhas - Cybersecurity';
+  window.print();
 }
 function resetExamples(){
-  if(!confirm('Isso vai substituir os registros atuais pelos exemplos. Exporta antes se quiser guardar.')) return;
+  if(!confirm('Isso vai substituir os registros atuais pelos exemplos.')) return;
   entries = structuredClone(examples).map(e=>({...e,id:crypto.randomUUID()}));
   selectedId=entries[0].id; save(); render();
 }
