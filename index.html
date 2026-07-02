@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diário de Falhas — Cybersecurity</title>
+  <style>
+    :root{
+      --paper:#fff8dc;
+      --paper2:#fff3bf;
+      --ink:#243042;
+      --blue:#3b82f6;
+      --pink:#f472b6;
+      --green:#22c55e;
+      --yellow:#facc15;
+      --orange:#fb923c;
+      --purple:#a78bfa;
+      --red:#ef4444;
+      --line:#7dd3fc55;
+      --margin:#ef444455;
+      --shadow:0 18px 45px rgba(30,41,59,.18);
+      --radius:22px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      color:var(--ink);
+      font-family:"Comic Sans MS","Segoe Print","Trebuchet MS",system-ui,sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, #fde68a 0 10%, transparent 25%),
+        radial-gradient(circle at 85% 15%, #bfdbfe 0 12%, transparent 28%),
+        radial-gradient(circle at 20% 90%, #fecdd3 0 13%, transparent 30%),
+        linear-gradient(135deg,#dbeafe,#fef3c7 45%,#fce7f3);
+      padding:22px;
+    }
+
+    .app{max-width:1240px;margin:0 auto;}
+
+    header{
+      display:grid;
+      grid-template-columns:1.3fr .7fr;
+      gap:18px;
+      margin-bottom:18px;
+    }
+
+    .cover{
+      position:relative;
+      padding:28px;
+      border-radius:28px;
+      background:linear-gradient(135deg,#60a5fa,#a78bfa 50%,#f472b6);
+      box-shadow:var(--shadow);
+      color:white;
+      overflow:hidden;
+      border:5px solid rgba(255,255,255,.55);
+    }
+
+    .cover:before{
+      content:"";
+      position:absolute;inset:0;
+      background-image:linear-gradient(90deg,rgba(255,255,255,.17) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px);
+      background-size:34px 34px;
+      opacity:.5;
+    }
+
+    .cover h1,.cover p{position:relative;margin:0}
+    .cover h1{font-size:clamp(30px,5vw,58px);line-height:1;letter-spacing:-2px;text-shadow:3px 3px 0 rgba(0,0,0,.15)}
+    .cover p{font-size:18px;margin-top:14px;max-width:760px}
+
+    .stickers{position:relative;display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    .sticker{background:white;color:#334155;padding:8px 12px;border-radius:999px;font-weight:800;box-shadow:4px 5px 0 rgba(15,23,42,.15);transform:rotate(-2deg)}
+    .sticker:nth-child(2){transform:rotate(3deg);background:#fef08a}
+    .sticker:nth-child(3){transform:rotate(-4deg);background:#bbf7d0}
+    .sticker:nth-child(4){transform:rotate(2deg);background:#fecdd3}
+
+    .side-card{
+      padding:20px;
+      border-radius:28px;
+      background:#fff;
+      box-shadow:var(--shadow);
+      border:4px dashed #fbbf24;
+      transform:rotate(1deg);
+    }
+    .side-card h2{margin:0 0 10px;font-size:24px}
+    .side-card p{margin:0 0 14px;line-height:1.4}
+
+    .toolbar{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:18px;
+      align-items:center;
+    }
+
+    button,.file-label{
+      border:0;
+      padding:11px 15px;
+      border-radius:16px;
+      font-weight:900;
+      cursor:pointer;
+      font-family:inherit;
+      color:#0f172a;
+      box-shadow:4px 5px 0 rgba(15,23,42,.16);
+      transition:.15s transform,.15s box-shadow;
+      background:#e2e8f0;
+    }
+    button:hover,.file-label:hover{transform:translateY(-2px);box-shadow:5px 7px 0 rgba(15,23,42,.14)}
+    .primary{background:#86efac}.danger{background:#fca5a5}.blue{background:#93c5fd}.yellow{background:#fde68a}.pink{background:#f9a8d4}.purple{background:#c4b5fd}
+    input[type=file]{display:none}
+
+    .search{
+      flex:1;min-width:220px;
+      padding:13px 16px;
+      border:3px solid #93c5fd;
+      border-radius:18px;
+      font-family:inherit;
+      font-size:16px;
+      box-shadow:inset 0 2px 0 rgba(0,0,0,.04);
+    }
+
+    .layout{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start;}
+
+    .sidebar{
+      background:#fff;
+      border-radius:24px;
+      padding:16px;
+      box-shadow:var(--shadow);
+      border:4px solid #bae6fd;
+      position:sticky;top:16px;
+      max-height:calc(100vh - 32px);
+      overflow:auto;
+    }
+    .sidebar h3{margin:0 0 12px;font-size:22px}
+    .entry-tab{
+      width:100%;text-align:left;margin:8px 0;padding:12px;border-radius:16px;
+      background:#fef3c7;border:3px solid transparent;box-shadow:3px 4px 0 rgba(15,23,42,.12);
+    }
+    .entry-tab.active{border-color:#38bdf8;background:#dbeafe}
+    .entry-tab small{display:block;color:#475569;margin-top:4px;font-family:system-ui,sans-serif;font-weight:700}
+
+    .notebook{
+      position:relative;
+      background:
+        linear-gradient(90deg,transparent 0 72px,var(--margin) 73px,transparent 75px),
+        repeating-linear-gradient(to bottom,var(--paper) 0 31px,var(--line) 32px),
+        var(--paper);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:28px 28px 28px 92px;
+      border:5px solid #fcd34d;
+      min-height:720px;
+      overflow:hidden;
+    }
+
+    .notebook:before{
+      content:"";
+      position:absolute;left:18px;top:26px;bottom:26px;width:30px;
+      background:repeating-linear-gradient(to bottom,#475569 0 14px,transparent 14px 34px);
+      border-radius:20px;
+      opacity:.35;
+    }
+
+    .paper-title{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+    .big-input{
+      flex:1;min-width:260px;
+      background:#fff7edaa;
+      border:0;border-bottom:4px solid #fb923c;
+      font-size:34px;font-weight:900;
+      font-family:inherit;color:#1e293b;
+      padding:6px 10px;
+      outline:none;
+    }
+    .date-input,.select-input,.text-input{
+      background:#ffffffb8;border:3px solid #bae6fd;border-radius:14px;padding:10px 12px;font-family:inherit;font-weight:800;color:#334155;
+    }
+
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px;}
+    .note{
+      position:relative;
+      padding:18px;
+      border-radius:20px;
+      box-shadow:7px 9px 0 rgba(15,23,42,.12);
+      border:3px solid rgba(15,23,42,.08);
+      transform:rotate(-.5deg);
+    }
+    .note:nth-child(even){transform:rotate(.7deg)}
+    .note h3{margin:0 0 10px;font-size:22px;display:flex;align-items:center;gap:8px}
+    .note textarea{
+      width:100%;min-height:128px;resize:vertical;border:0;background:transparent;
+      font-family:inherit;font-size:16px;color:#172554;line-height:1.7;outline:none;
+    }
+    .n-yellow{background:#fef08a}.n-pink{background:#fbcfe8}.n-blue{background:#bfdbfe}.n-green{background:#bbf7d0}.n-orange{background:#fed7aa}.n-purple{background:#ddd6fe}
+
+    .full{grid-column:1/-1}
+
+    .list-box{background:rgba(255,255,255,.45);border-radius:16px;padding:12px;border:3px dashed rgba(15,23,42,.14)}
+    .list-row{display:flex;gap:8px;margin:8px 0;align-items:center}
+    .list-row input{flex:1;border:0;border-bottom:3px solid rgba(15,23,42,.18);background:rgba(255,255,255,.45);padding:8px;font-family:inherit;font-size:15px;outline:none;border-radius:8px 8px 0 0}
+    .mini{padding:7px 10px;border-radius:12px;box-shadow:2px 3px 0 rgba(15,23,42,.13)}
+
+    .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .tag{padding:7px 10px;background:#fff;border-radius:999px;font-size:13px;font-weight:900;box-shadow:2px 3px 0 rgba(15,23,42,.12)}
+
+    .footer-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:14px;border-top:4px dashed rgba(15,23,42,.14)}
+
+    .example-tape{position:absolute;right:26px;top:16px;background:#fca5a5cc;width:92px;height:28px;transform:rotate(8deg);border-radius:4px;opacity:.8}
+    .doodle{position:absolute;right:24px;bottom:18px;font-size:46px;transform:rotate(-12deg);opacity:.5;pointer-events:none}
+
+    .empty{padding:30px;background:#fff;border-radius:20px;border:4px dashed #f9a8d4;text-align:center;font-weight:900}
+
+    @media(max-width:900px){
+      body{padding:12px}
+      header,.layout,.grid{grid-template-columns:1fr}
+      .sidebar{position:static;max-height:none}
+      .notebook{padding:24px 16px 24px 62px}
+      .big-input{font-size:26px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <section class="cover">
+        <h1>Diário de Falhas</h1>
+        <p>Um caderno para registrar erros, labs, comandos esquecidos, hipóteses erradas e lições aprendidas em cibersegurança.</p>
+        <div class="stickers">
+          <span class="sticker">#enumeração</span>
+          <span class="sticker">#linux</span>
+          <span class="sticker">#blue-team</span>
+          <span class="sticker">#aprendi</span>
+        </div>
+      </section>
+      <aside class="side-card">
+        <h2>Regra do caderno</h2>
+        <p>Errou? Documenta. Travou? Documenta. Resolveu copiando comando sem entender? Documenta mais ainda.</p>
+        <button class="primary" onclick="createEntry()">+ Novo registro</button>
+      </aside>
+    </header>
+
+    <div class="toolbar">
+      <input id="search" class="search" placeholder="Buscar por título, tag, erro, comando..." oninput="renderTabs()" />
+      <button class="blue" onclick="exportData()">Exportar JSON</button>
+      <label class="file-label yellow" for="importFile">Importar JSON</label>
+      <input id="importFile" type="file" accept="application/json" onchange="importData(event)">
+      <button class="pink" onclick="resetExamples()">Recarregar exemplos</button>
+    </div>
+
+    <main class="layout">
+      <aside class="sidebar">
+        <h3>Registros</h3>
+        <div id="tabs"></div>
+      </aside>
+      <section id="editor"></section>
+    </main>
+  </div>
+
+<script>
+const KEY = 'diario_falhas_caderno_v2';
+let entries = [];
+let selectedId = null;
+
+const examples = [
+  {
+    id: crypto.randomUUID(),
+    title: 'Falhei na enumeração da máquina Linux',
+    date: new Date().toISOString().slice(0,10),
+    status: 'Resolvido', difficulty: 'Média', category:'Linux',
+    objective:'Comprometer uma VM de laboratório sem consultar write-up.',
+    error:'Passei tempo demais tentando exploração web e ignorei portas abertas importantes no início.',
+    hypothesis:'Achei que a aplicação web era o caminho principal porque tinha uma tela de login bonitinha.',
+    tested:['SQLi no formulário de login','Gobuster em /admin','Nikto sem leitura crítica','Tentativa de credenciais padrão'],
+    solution:'Voltei para o básico: nmap completo, enumeração de serviços, versão do SMB, shares anônimos e leitura dos arquivos encontrados.',
+    learned:['Interface bonita não significa vetor principal','Enumeração ruim gera exploração burra','Sempre salvar output dos scans'],
+    avoid:['Rodar nmap completo antes de atacar','Criar checklist de enumeração','Não pular leitura de banners'],
+    commands:['nmap -sC -sV -p- alvo -oN nmap-full.txt','smbclient -L //alvo -N','enum4linux-ng alvo'],
+    tags:['linux','enumeração','smb','ctf'],
+    links:['https://book.hacktricks.xyz/']
+  },
+  {
+    id: crypto.randomUUID(),
+    title: 'Alerta SIEM tratado como falso positivo cedo demais',
+    date: new Date().toISOString().slice(0,10),
+    status: 'Revisar', difficulty: 'Difícil', category:'Blue Team',
+    objective:'Investigar alerta de autenticação suspeita no AD.',
+    error:'Marquei como falso positivo só porque o usuário estava no horário comercial.',
+    hypothesis:'Achei que era apenas erro de senha comum porque havia várias tentativas falhas.',
+    tested:['Consultei apenas o evento isolado','Olhei usuário, mas não olhei origem','Não cruzei com VPN','Não validei geolocalização'],
+    solution:'Correlacionei falhas, sucesso posterior, IP de origem, VPN, host envolvido e alteração de grupo depois do login.',
+    learned:['Um evento isolado quase nunca conta a história inteira','Falso positivo sem correlação é chute com dashboard','Login bem-sucedido depois de falhas merece carinho'],
+    avoid:['Checar origem e destino','Cruzar VPN e AD','Verificar eventos posteriores ao login'],
+    commands:['Get-EventLog -LogName Security -InstanceId 4625','Get-ADUser usuario -Properties LastLogonDate'],
+    tags:['siem','ad','blue-team','investigação'],
+    links:['https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4625']
+  }
+];
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(entries)); }
+function load(){
+  const raw = localStorage.getItem(KEY);
+  entries = raw ? JSON.parse(raw) : structuredClone(examples);
+  selectedId = entries[0]?.id || null;
+  save(); render();
+}
+
+function createEntry(){
+  const entry = {
+    id: crypto.randomUUID(), title:'Novo erro documentado', date:new Date().toISOString().slice(0,10),
+    status:'Aberto', difficulty:'Fácil', category:'Geral', objective:'', error:'', hypothesis:'', solution:'',
+    tested:[''], learned:[''], avoid:[''], commands:[''], tags:[''], links:['']
+  };
+  entries.unshift(entry); selectedId = entry.id; save(); render();
+}
+
+function deleteEntry(id){
+  if(!confirm('Excluir este registro?')) return;
+  entries = entries.filter(e => e.id !== id);
+  selectedId = entries[0]?.id || null;
+  save(); render();
+}
+
+function current(){ return entries.find(e => e.id === selectedId); }
+function update(field, value){ const e = current(); if(!e) return; e[field] = value; save(); renderTabs(); }
+function updateList(field, idx, value){ const e=current(); e[field][idx]=value; save(); renderTabs(); }
+function addItem(field){ const e=current(); e[field].push(''); save(); renderEditor(); }
+function removeItem(field, idx){ const e=current(); e[field].splice(idx,1); if(e[field].length===0)e[field].push(''); save(); renderEditor(); }
+
+function render(){ renderTabs(); renderEditor(); }
+
+function renderTabs(){
+  const q = document.getElementById('search')?.value?.toLowerCase() || '';
+  const list = entries.filter(e => JSON.stringify(e).toLowerCase().includes(q));
+  document.getElementById('tabs').innerHTML = list.map(e => `
+    <button class="entry-tab ${e.id===selectedId?'active':''}" onclick="selectedId='${e.id}';renderEditor();renderTabs()">
+      ${escapeHtml(e.title || 'Sem título')}
+      <small>${escapeHtml(e.date || '')} • ${escapeHtml(e.status || '')} • ${escapeHtml(e.category || '')}</small>
+    </button>
+  `).join('') || '<div class="empty">Nada encontrado no caderno.</div>';
+}
+
+function listEditor(label, field, color, icon){
+  const e = current();
+  return `<div class="note ${color}">
+    <h3>${icon} ${label}</h3>
+    <div class="list-box">
+      ${e[field].map((item,i)=>`
+        <div class="list-row">
+          <input value="${escapeAttr(item)}" oninput="updateList('${field}',${i},this.value)" placeholder="Adicionar anotação...">
+          <button class="mini danger" onclick="removeItem('${field}',${i})">Excluir</button>
+        </div>`).join('')}
+      <button class="mini primary" onclick="addItem('${field}')">+ Incluir item</button>
+    </div>
+  </div>`;
+}
+
+function renderEditor(){
+  const e = current();
+  if(!e){ document.getElementById('editor').innerHTML='<div class="empty">Crie um registro para começar.</div>'; return; }
+  document.getElementById('editor').innerHTML = `
+    <article class="notebook">
+      <div class="example-tape"></div>
+      <div class="paper-title">
+        <input class="big-input" value="${escapeAttr(e.title)}" oninput="update('title',this.value)" placeholder="Título do erro">
+        <input class="date-input" type="date" value="${escapeAttr(e.date)}" onchange="update('date',this.value)">
+        <select class="select-input" onchange="update('status',this.value)">${options(['Aberto','Em andamento','Resolvido','Revisar'],e.status)}</select>
+        <select class="select-input" onchange="update('difficulty',this.value)">${options(['Muito fácil','Fácil','Média','Difícil','Muito difícil'],e.difficulty)}</select>
+      </div>
+
+      <div class="paper-title">
+        <input class="text-input" value="${escapeAttr(e.category)}" oninput="update('category',this.value)" placeholder="Categoria: Linux, AD, SIEM...">
+      </div>
+
+      <section class="grid">
+        <div class="note n-yellow"><h3>🎯 Objetivo</h3><textarea oninput="update('objective',this.value)" placeholder="O que vc estava tentando fazer?">${escapeHtml(e.objective)}</textarea></div>
+        <div class="note n-pink"><h3>❌ Erro</h3><textarea oninput="update('error',this.value)" placeholder="Onde deu ruim?">${escapeHtml(e.error)}</textarea></div>
+        <div class="note n-blue"><h3>🧠 Hipótese inicial</h3><textarea oninput="update('hypothesis',this.value)" placeholder="O que vc achou que era?">${escapeHtml(e.hypothesis)}</textarea></div>
+        <div class="note n-green"><h3>🛠️ Como resolvi</h3><textarea oninput="update('solution',this.value)" placeholder="Como resolveu? Passo a passo.">${escapeHtml(e.solution)}</textarea></div>
+        ${listEditor('🧪 O que testei','tested','n-orange','')}
+        ${listEditor('📚 O que aprendi','learned','n-purple','')}
+        ${listEditor('🚩 Como evitar de novo','avoid','n-green','')}
+        ${listEditor('💻 Comandos úteis','commands','n-blue','')}
+        ${listEditor('🔗 Links úteis','links','n-yellow','')}
+        ${listEditor('🏷️ Tags','tags','n-pink','')}
+      </section>
+
+      <div class="footer-actions">
+        <button class="primary" onclick="createEntry()">+ Novo registro</button>
+        <button class="danger" onclick="deleteEntry('${e.id}')">Excluir registro</button>
+        <button class="blue" onclick="duplicateEntry('${e.id}')">Duplicar</button>
+      </div>
+      <div class="doodle">✎</div>
+    </article>`;
+}
+
+function duplicateEntry(id){
+  const base = entries.find(e=>e.id===id);
+  if(!base) return;
+  const copy = structuredClone(base);
+  copy.id = crypto.randomUUID();
+  copy.title = base.title + ' — cópia';
+  entries.unshift(copy); selectedId=copy.id; save(); render();
+}
+
+function options(arr, selected){ return arr.map(x=>`<option ${x===selected?'selected':''}>${x}</option>`).join(''); }
+function exportData(){
+  const blob = new Blob([JSON.stringify(entries,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'diario-de-falhas-cybersecurity.json';
+  a.click(); URL.revokeObjectURL(a.href);
+}
+function importData(ev){
+  const file = ev.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{ entries = JSON.parse(reader.result); selectedId = entries[0]?.id || null; save(); render(); }
+    catch{ alert('Arquivo inválido.'); }
+  };
+  reader.readAsText(file);
+}
+function resetExamples(){
+  if(!confirm('Isso vai substituir os registros atuais pelos exemplos. Exporta antes se quiser guardar.')) return;
+  entries = structuredClone(examples).map(e=>({...e,id:crypto.randomUUID()}));
+  selectedId=entries[0].id; save(); render();
+}
+function escapeHtml(str=''){ return String(str).replace(/[&<>'"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[m])); }
+function escapeAttr(str=''){ return escapeHtml(str); }
+load();
+</script>
+</body>
+</html>
