@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Diário de Falhas — Cybersecurity</title>
+  <title>Caderno DevSecOps — Onboarding & Diário de Falhas</title>
   <style>
     :root{
       --paper:#fff8dc;
@@ -84,6 +84,28 @@
     }
     .side-card h2{margin:0 0 10px;font-size:24px}
     .side-card p{margin:0 0 14px;line-height:1.4}
+
+    .guide{margin-bottom:18px}
+    .guide-toggle{
+      width:100%;text-align:left;background:linear-gradient(135deg,#fde68a,#fca5a5);
+      border:5px solid rgba(255,255,255,.6);border-radius:24px;padding:18px 22px;
+      font-weight:900;font-size:20px;box-shadow:var(--shadow);cursor:pointer;color:#1e293b;
+    }
+    .guide-body{
+      background:#fff;border:4px dashed #93c5fd;border-radius:24px;
+      padding:20px;margin-top:12px;box-shadow:var(--shadow);
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;
+    }
+    .guide-block{background:#f8fafc;border-radius:18px;padding:14px 16px;border:3px solid rgba(15,23,42,.08)}
+    .guide-block > summary{font-weight:900;font-size:17px;cursor:pointer;margin-bottom:6px;color:#1e293b}
+    .guide-block[open] > summary{margin-bottom:10px}
+    .guide-sub{margin:8px 0 8px 6px;border-left:3px solid #bae6fd;padding-left:10px}
+    .guide-sub summary{font-weight:800;cursor:pointer;color:#334155}
+    .guide-block ul{margin:6px 0;padding-left:20px;line-height:1.55}
+    .guide-block ul ul{margin:2px 0}
+    .guide-block li{margin:2px 0}
+    .guide-cat{background:#fff;border-radius:14px;padding:10px 14px;border:2px solid rgba(15,23,42,.08);margin:8px 0}
+    .guide-cat b{color:#334155}
 
     .toolbar{
       display:flex;
@@ -244,21 +266,134 @@
   <div class="app">
     <header>
       <section class="cover">
-        <h1>Diário de Falhas</h1>
-        <p>Um caderno para registrar erros, labs, comandos esquecidos, hipóteses erradas e lições aprendidas em cibersegurança.</p>
+        <h1>Caderno DevSecOps</h1>
+        <p>Guia de onboarding + diário de tarefas e falhas para quem está começando a atuar como DevSecOps no time. Serve pra registrar tarefas do dia a dia, o que deu errado, o que foi aprendido e como evitar da próxima vez.</p>
         <div class="stickers">
-          <span class="sticker">#enumeração</span>
-          <span class="sticker">#linux</span>
-          <span class="sticker">#blue-team</span>
-          <span class="sticker">#aprendi</span>
+          <span class="sticker">#devsecops</span>
+          <span class="sticker">#pipeline</span>
+          <span class="sticker">#sast-dast</span>
+          <span class="sticker">#onboarding</span>
         </div>
       </section>
       <aside class="side-card">
         <h2>Regra do caderno</h2>
-        <p>Errou? Documenta. Travou? Documenta. Resolveu copiando comando sem entender? Documenta mais ainda.</p>
+        <p>Errou? Documenta. Travou? Documenta. Uma tarefa nova do onboarding? Documenta o que deu certo e o que deu ruim — isso vira material pro próximo estagiário.</p>
         <button class="primary" onclick="createEntry()">+ Novo registro</button>
       </aside>
     </header>
+
+    <details class="guide">
+      <summary class="guide-toggle">📋 Guia de Onboarding — leia isso primeiro</summary>
+      <div class="guide-body">
+        <details class="guide-block" open>
+          <summary>🧭 Início da atuação técnica</summary>
+
+          <details class="guide-sub">
+            <summary>Dados estáticos</summary>
+            <ul>
+              <li>Pedir acesso aos repositórios do time</li>
+              <li>Verificar se os repositórios possuem CI/CD
+                <ul>
+                  <li>O pipeline possui algum tipo de teste automatizado?</li>
+                  <li>O pipeline possui deploy automático?</li>
+                  <li>Alguma ferramenta/teste de segurança é utilizada no pipeline?</li>
+                </ul>
+              </li>
+            </ul>
+          </details>
+
+          <details class="guide-sub">
+            <summary>Arquitetura e funcionalidades</summary>
+            <ul>
+              <li>Mapear as aplicações e sua infraestrutura
+                <ul>
+                  <li>Usam Tsuru? VMs? Servidor físico?</li>
+                  <li>Qual cloud?</li>
+                  <li>Expostas para o mundo ou apenas internas?</li>
+                  <li>Como funcionam os controles de acesso de rede?</li>
+                </ul>
+              </li>
+              <li>Estudar a arquitetura de cada aplicação e como elas interagem entre si e com o resto da empresa
+                <ul>
+                  <li>Já existem diagramas de fluxos e desenhos de arquitetura?</li>
+                  <li>Quais são as outras documentações disponíveis?</li>
+                </ul>
+              </li>
+              <li>Usar as aplicações com Burp/Zap para entender os fluxos e chamadas realizadas (tentar correlacionar com o código); se for API, buscar swagger/OpenAPI e entender as rotas</li>
+              <li>Tirar dúvidas sobre os fluxos das aplicações com os devs (ajuda a se aproximar deles)</li>
+              <li>Entender os logs e comportamentos de cada aplicação</li>
+            </ul>
+          </details>
+
+          <details class="guide-sub">
+            <summary>Adicionando ferramentas de segurança</summary>
+            <ul>
+              <li>Adicionar SAST (ex: HuskyCI) nos repositórios ativos</li>
+              <li>Adicionar DAST (ex: DASTHund) nos repositórios ativos</li>
+              <li>Adicionar os repositórios num scanner de código estático (ex: Checkmarx) e rodar de forma agendada</li>
+              <li>Adicionar as aplicações a um scanner dinâmico (ex: AppSpider) e rodar de forma agendada — refinar os testes para reduzir ruído/falso positivo</li>
+              <li>Criar os dashboards do time no security-dashboard</li>
+            </ul>
+          </details>
+        </details>
+
+        <details class="guide-block">
+          <summary>🔁 Trabalho contínuo</summary>
+
+          <details class="guide-sub">
+            <summary>Gestão de vulnerabilidades</summary>
+            <ul>
+              <li>Visualizar a evolução das vulnerabilidades</li>
+              <li>Sugerir correções das vulnerabilidades encontradas pelos testes automatizados (pair programming quando possível)</li>
+              <li>Propor correções para vulnerabilidades de auditoria/incidentes — escrever testes automatizados de regressão</li>
+              <li>Apresentar a evolução do time no tratamento de vulnerabilidades, métricas e pontos de melhoria (ex: por trimestre)</li>
+            </ul>
+          </details>
+
+          <details class="guide-sub">
+            <summary>Acompanhamento do desenvolvimento</summary>
+            <ul>
+              <li>Revisar os MRs com relevância para segurança</li>
+              <li>Testar segurança em fluxos importantes sempre que houver mudanças
+                <ul>
+                  <li>Escrever testes automatizados para esses fluxos e agregar ao pipeline</li>
+                  <li>Rodar os testes antes que as mudanças cheguem em produção</li>
+                </ul>
+              </li>
+              <li>Ajudar a priorizar segurança nas plannings</li>
+              <li>Reconhecer boas práticas e o comprometimento do time com segurança, pra motivar todo mundo</li>
+              <li>Monitorar logs/dashboards de funcionalidades/rotas importantes
+                <ul><li>Desenvolver métricas de segurança e apresentar para o SOC</li></ul>
+              </li>
+              <li>Monitorar o Jira do time, categorizando tarefas relevantes pra acompanhar o andamento</li>
+              <li>Checar atualizações de documentação (Confluence) pra ver se algo ficou fora do radar de segurança</li>
+              <li>Mapear incidentes ou situações recorrentes para atuação do SOC/CSIRT</li>
+              <li>Atualizar o Guia de Desenvolvimento Seguro com a experiência adquirida no time</li>
+            </ul>
+          </details>
+
+          <details class="guide-sub">
+            <summary>Modelagem de ameaças</summary>
+            <ul>
+              <li>Modelar e documentar as ameaças de cada aplicação (threat modeling)</li>
+              <li>Revisar a arquitetura das aplicações existentes buscando melhorias de segurança</li>
+            </ul>
+          </details>
+        </details>
+
+        <details class="guide-block full">
+          <summary>🧠 Conhecimentos técnicos esperados</summary>
+
+          <div class="guide-cat"><b>Fundamentais de informática:</b> operação do computador, uso produtivo da internet, e-mail (organização e phishing), suíte Office, instalação segura de software, senhas fortes.</div>
+          <div class="guide-cat"><b>Avançados de informática:</b> SO (processos, gerenciadores de pacote), linha de comando (ls, cd, cat, grep, pipes, scripts), editores de texto pra código, git/GitLab, Docker.</div>
+          <div class="guide-cat"><b>Redes:</b> modelo de camadas e pacotes, IP/TCP (endereços, subredes, portas), HTTP(S) e status codes, SSL/TLS (certificados, CAs, boas práticas), DNS, DHCP/RDP/SSH/(S)FTP, ferramentas de debug (nslookup, ping, dig, nmap, telnet, tracert, tcpdump/Wireshark).</div>
+          <div class="guide-cat"><b>Desenvolvimento:</b> lógica de programação, arquitetura de aplicações web, back-end (Go/Python), front-end (HTML/CSS/JS), git/GitHub/GitLab, pipelines CI/CD, IaC (Terraform), bancos de dados (SQL/NoSQL), cloud/Tsuru (GCP).</div>
+          <div class="guide-cat"><b>Segurança:</b> OWASP Top 10 (teoria + prática, ex: SecDevLabs), mapeamento/análise de aplicações (Burp, Zap, AppSpider), SAST (HuskyCI e gestão de falsos positivos), gestão de vulnerabilidades (security-dashboard), threat modeling, autenticação (SSO/OIDC/SAML), criptografia (simétrica, assimétrica, hashing).</div>
+          <div class="guide-cat"><b>Cultura SecDevOps:</b> fundamentos de SecDevOps, conhecimento de produto e impacto no negócio, métodos ágeis (cerimônias, papéis do time), estrutura de Segurança da Informação da empresa.</div>
+          <div class="guide-cat"><b>Soft skills:</b> comunicação e exposição de ideias, trabalho em equipe, inglês técnico (leitura de artigos/documentação).</div>
+        </details>
+      </div>
+    </details>
 
     <div class="toolbar">
       <input id="search" class="search" placeholder="Buscar por título, tag, erro, comando..." oninput="renderTabs()" />
@@ -278,42 +413,42 @@
   <div id="printArea"></div>
 
 <script>
-const KEY = 'diario_falhas_caderno_v2';
+const KEY = 'devsecops_caderno_v1';
 let entries = [];
 let selectedId = null;
 
 const examples = [
   {
     id: crypto.randomUUID(),
-    title: 'Falhei na enumeração da máquina Linux',
+    title: 'Adicionar SAST (HuskyCI) no pipeline quebrou o deploy do time',
     date: new Date().toISOString().slice(0,10),
-    status: 'Resolvido', difficulty: 'Média', category:'Linux',
-    objective:'Comprometer uma VM de laboratório sem consultar write-up.',
-    error:'Passei tempo demais tentando exploração web e ignorei portas abertas importantes no início.',
-    hypothesis:'Achei que a aplicação web era o caminho principal porque tinha uma tela de login bonitinha.',
-    tested:['SQLi no formulário de login','Gobuster em /admin','Nikto sem leitura crítica','Tentativa de credenciais padrão'],
-    solution:'Voltei para o básico: nmap completo, enumeração de serviços, versão do SMB, shares anônimos e leitura dos arquivos encontrados.',
-    learned:['Interface bonita não significa vetor principal','Enumeração ruim gera exploração burra','Sempre salvar output dos scans'],
-    avoid:['Rodar nmap completo antes de atacar','Criar checklist de enumeração','Não pular leitura de banners'],
-    commands:['nmap -sC -sV -p- alvo -oN nmap-full.txt','smbclient -L //alvo -N','enum4linux-ng alvo'],
-    tags:['linux','enumeração','smb','ctf'],
-    links:['https://book.hacktricks.xyz/']
+    status: 'Resolvido', difficulty: 'Média', category:'Pipeline/SAST',
+    objective:'Tarefa do onboarding: adicionar o HuskyCI como gate de segurança no pipeline de um repositório ativo do time.',
+    error:'Ativei o gate como bloqueante direto na branch principal sem rodar antes em modo "somente relatório". O scan achou um falso positivo numa lib de teste e travou o deploy de sexta-feira.',
+    hypothesis:'Achei que como o HuskyCI já era usado em outros repositórios do time, a configuração padrão serviria igual para este repo sem precisar validar antes.',
+    tested:['Rodei o HuskyCI localmente uma vez, sem revisar a lista completa de findings','Copiei a config de outro repositório sem adaptar exclusões','Não avisei o time antes de tornar o gate bloqueante'],
+    solution:'Revertido o gate para modo relatório, revisei os findings com o time, criei uma allowlist para o falso positivo e só depois de uma semana de scans limpos tornei o gate bloqueante.',
+    learned:['Novo scanner de segurança deve entrar em modo "observa e relata" antes de bloquear pipeline','Falso positivo não tratado gera desconfiança do time no gate','Comunicar mudança de pipeline evita gente perdendo tempo tentando descobrir por que o deploy quebrou'],
+    avoid:['Rodar o scanner em modo não bloqueante por pelo menos alguns dias','Revisar e triar 100% dos findings antes de ativar o gate','Avisar o time no canal antes de mudar o comportamento do pipeline','Documentar exclusões/falsos positivos com justificativa'],
+    commands:['huskyci-client -action=start -repository-url=<repo> -repository-branch=main','git log --oneline -- .huskyci.yml'],
+    tags:['devsecops','sast','huskyci','pipeline','onboarding'],
+    links:['https://github.com/globocom/huskyCI']
   },
   {
     id: crypto.randomUUID(),
-    title: 'Alerta SIEM tratado como falso positivo cedo demais',
+    title: 'Aprovei um MR de login que logava o token de sessão em texto claro',
     date: new Date().toISOString().slice(0,10),
-    status: 'Revisar', difficulty: 'Difícil', category:'Blue Team',
-    objective:'Investigar alerta de autenticação suspeita no AD.',
-    error:'Marquei como falso positivo só porque o usuário estava no horário comercial.',
-    hypothesis:'Achei que era apenas erro de senha comum porque havia várias tentativas falhas.',
-    tested:['Consultei apenas o evento isolado','Olhei usuário, mas não olhei origem','Não cruzei com VPN','Não validei geolocalização'],
-    solution:'Correlacionei falhas, sucesso posterior, IP de origem, VPN, host envolvido e alteração de grupo depois do login.',
-    learned:['Um evento isolado quase nunca conta a história inteira','Falso positivo sem correlação é chute com dashboard','Login bem-sucedido depois de falhas merece carinho'],
-    avoid:['Checar origem e destino','Cruzar VPN e AD','Verificar eventos posteriores ao login'],
-    commands:['Get-EventLog -LogName Security -InstanceId 4625','Get-ADUser usuario -Properties LastLogonDate'],
-    tags:['siem','ad','blue-team','investigação'],
-    links:['https://learn.microsoft.com/windows/security/threat-protection/auditing/event-4625']
+    status: 'Revisar', difficulty: 'Difícil', category:'Code Review/AuthN',
+    objective:'Tarefa de acompanhamento do desenvolvimento: revisar um MR de ajuste no fluxo de autenticação (OIDC) antes de ir pra produção.',
+    error:'Aprovei o MR olhando só a lógica de negócio (se o login funcionava) e não percebi que um console.log/print de debug guardado no código logava o access_token inteiro no log da aplicação.',
+    hypothesis:'Achei que por ser "só um log de debug" e o MR ser pequeno, não precisava de uma segunda leitura focada em segurança — o foco foi validar se o fluxo funcional estava certo.',
+    tested:['Testei o fluxo de login manualmente (happy path)','Chequei se os testes automatizados existentes passavam','Não revisei os logs gerados durante o teste','Não usei um checklist de revisão de autenticação'],
+    solution:'Removido o log de debug, criado um teste automatizado de regressão garantindo que nenhum log da rota de auth contenha token/senha, e adicionada uma regra de lint/SAST para chamadas de log perto de variáveis sensíveis.',
+    learned:['MR pequeno não é sinônimo de baixo risco quando toca autenticação','Testar se "funciona" é diferente de testar se "é seguro"','Log de debug esquecido é uma causa comum de vazamento de dado sensível','Vale ter um checklist específico pra revisão de fluxos de auth/token'],
+    avoid:['Ter um checklist de revisão de segurança para MRs que tocam login/token/sessão','Inspecionar os logs gerados ao testar o fluxo, não só o resultado final','Escrever teste de regressão para garantir que dado sensível nunca vá pro log','Bloquear merge de código com console.log/print de debug via lint'],
+    commands:['grep -rn "console.log\\|print(" --include=*.{js,py,go} src/auth/','git log -p -- src/auth/ | grep -i token'],
+    tags:['devsecops','code-review','oidc','sso','logs','onboarding'],
+    links:['https://owasp.org/www-project-top-ten/']
   }
 ];
 
@@ -456,9 +591,9 @@ function buildPdfEntry(e){
 function savePdf(mode='all'){
   const selected = mode === 'current' ? entries.filter(e => e.id === selectedId) : entries;
   if(!selected.length){ alert('Não há registros para salvar em PDF.'); return; }
-  const cover = mode === 'all' ? `<section class="pdf-page pdf-cover"><div><h1>Diário de Falhas</h1><p>Um caderno para registrar erros, labs, comandos esquecidos, hipóteses erradas e lições aprendidas em cibersegurança.</p><p>${selected.length} registro(s)</p></div></section>` : '';
+  const cover = mode === 'all' ? `<section class="pdf-page pdf-cover"><div><h1>Caderno DevSecOps</h1><p>Guia de onboarding e diário de tarefas/falhas para quem está começando a atuar como DevSecOps no time.</p><p>${selected.length} registro(s)</p></div></section>` : '';
   document.getElementById('printArea').innerHTML = cover + selected.map(buildPdfEntry).join('');
-  document.title = mode === 'current' ? `Diário de Falhas - ${selected[0].title}` : 'Diário de Falhas - Cybersecurity';
+  document.title = mode === 'current' ? `Caderno DevSecOps - ${selected[0].title}` : 'Caderno DevSecOps - Onboarding';
   window.print();
 }
 function resetExamples(){
